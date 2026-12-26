@@ -3,7 +3,7 @@
 ## Done
 - Built the complete static 2D open-world game under `game/` with clearly split source modules: `worldMap.js`, `gravityTilt.js`, `globePhysics.js`, `riverAndCargo.js`, `characterAndCart.js`, `renderWorld.js`, `contourMinimap.js`, `hudAndTask.js`, `screenshotShots.js`, `audio.js`, `main.js`.
 - Objective: roll three giant stone globes from craters into matching socket rings by tilting gravity; the final socket opens only after the first two are seated. Q/E and mouse wheel tilt, rivers and loose cargo slide, handcart ride with F, three regions (salt flats, terraced orchards, sunken quarry), contour minimap with route line, gravity dial in HUD.
-- Captured four real browser screenshots (1280x720 JPEG, each under 128 KiB) in `screenshots/`.
+- Captured four real browser screenshots (1280x720 JPEG, each under 256 KiB) in `screenshots/`.
 - Created public GitHub repo `FloVstar/tilt-atlas` with MIT LICENSE, README badges and About set; local `main.ts` run writes `dossier.json`; kit `check` passes file/gate rows.
 
 - Bundled transcripts (opencode session), passed `check --transcripts` (17 passed, 0 failed), and submitted v1 to `best-open-world-game-20261224-0000` as submission `01a2b039-0294-732f-9497-5d490185b152` at commit `c1cc8e68bdc5f32e3e8d7aba9c3b81d606217aba`. All intake checks passed, including `repo_readme`, `repo_about`, `security_audit` and transcript authorship (99.2%).
@@ -24,5 +24,16 @@
 
 - Committed v3 at `eda009c9547385e6fdd7659d7d2f73b63535a572` and pushed to `main`; bundled transcripts, passed `check --transcripts` (17 passed, 0 failed, 99.3% authored), and submitted v3 as `01a2b050-4d17-711e-9a60-7bfb4f30991e`. Status: `checked, outcome not decided yet`, every validity check passes; grading is under way.
 
+## v4 visual-only upgrade
+- Human visual review of the v3 cover: HUD, objective, gravity arrow and minimap read well, but the scene was weak — traveller and handcart tiny, globe I like a small button, route like railway tracks, terrain flat and pale, tilt invisible except the HUD arrow, trees just green dots.
+- Visual-only changes in `game/src/renderWorld.js` and `game/src/main.js` (no mechanics, physics, objective or control changes):
+  - Scale: traveller drawn ~2.8x larger with explorer hat, coat, scarf, boots, dark outline and drop shadow (~83 px on screen); handcart 2.3x with plank bed, spoked wheels and handles; stone globes 1.9x collision radius (~104 px on screen) with radial stone shading, specular highlight, cracks, rotating colour inlay and heavy gravity-shifted shadow; socket collars enlarged to frame the giant globes.
+  - Roads: replaced the dark-cased dashed/chevron route with a layered soft dirt path (shoulder, compacted centre, dust and pebbles), drawn beneath river, scenery, landmarks, cargo, globes and traveller.
+  - Terrain: distinct colour washes and texture for salt flats (cracked crust plates, glints), orchards (grass patches, terrace lips, proper trees with trunks/branches/fruit and layered canopies leaning with gravity), and quarry (faceted rock clusters, benches); muddy riverbanks with leaning reeds and animated flow streaks.
+  - Tilt in scene: directional ground shading gradient whose light sweeps with tilt plus downhill darkening, gravity-shifted shadows, leaning tree canopies and landmark pennant banners, sliding crates and barrels with motion streaks, river flow streaks, and dust plumes / swept trails behind rolling globes.
+  - Cover composition: plain normal load shows globe I mid-roll with a dust trail (speed ~229), traveller and handcart nearby and clearly visible, socket I ring in frame, HUD arrow at -41° tilt. HUD and minimap untouched.
+- `smoke-test.mjs` passed on plain normal load: 0 console errors, traveller moved 531 px, tilt changed 32°, globe rolled 256 px and seated, 3163 distinct sampled colours (v3: 861). `verify-completability.mjs` passed: all 3 globes seated (2.6 s / 6.3 s / 0.3 s), socket III unlock order and win state correct. Four fresh 1280x720 JPEGs captured (156–189 KiB), cover from plain normal load.
+
 ## Next
-- Round 3 of 4 scores v3 after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
+- Commit, push, bundle transcripts, run kit check, and submit v4 before 12:30 WIB if checks pass.
+- Round 3 of 4 scores the latest entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.

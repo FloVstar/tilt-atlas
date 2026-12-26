@@ -7,7 +7,7 @@ import { Traveller } from './characterAndCart.js';
 import { loadShots, applyShot, activeShot } from './screenshotShots.js';
 import {
   buildContours, drawDesk, beginBoard, endBoard, drawBoardBase,
-  drawTerrainRelief, drawRiver, drawRoute, drawLandmarks,
+  drawTerrainRelief, drawRoute, drawRiver, drawScenery, drawLandmarks,
   drawCratersAndSockets, drawCargo, drawGlobes, drawTraveller
 } from './renderWorld.js';
 import { drawContourMinimap } from './contourMinimap.js';
@@ -88,17 +88,19 @@ function step(dt) {
 
 function draw() {
   const w = canvas.width, h = canvas.height;
+  const g = state.gravity.vector();
   drawDesk(ctx, w, h, state.camera.rotation);
   beginBoard(ctx, state.camera, w, h);
-  drawBoardBase(ctx, state.camera.rotation);
-  drawTerrainRelief(ctx, contours);
-  drawRiver(ctx, state.gravity.vector(), state.time);
+  drawBoardBase(ctx, state.camera.rotation, state.gravity);
+  drawTerrainRelief(ctx, contours, state.gravity);
   drawRoute(ctx);
-  drawLandmarks(ctx);
-  drawCratersAndSockets(ctx, state.globes, state.time);
-  drawCargo(ctx, state.cargo);
-  drawGlobes(ctx, state.globes);
-  drawTraveller(ctx, state.traveller, state.time);
+  drawRiver(ctx, g, state.time);
+  drawScenery(ctx, state.gravity, state.time);
+  drawLandmarks(ctx, state.gravity, state.time);
+  drawCratersAndSockets(ctx, state.globes, state.time, state.gravity);
+  drawCargo(ctx, state.cargo, state.gravity);
+  drawGlobes(ctx, state.globes, g, state.time);
+  drawTraveller(ctx, state.traveller, state.time, state.gravity);
   endBoard(ctx);
   drawContourMinimap(ctx, w, h, state, contours);
   drawHud(ctx, w, h, state);
