@@ -16,5 +16,12 @@
 
 - Bundled v2 transcripts, passed `check --transcripts` (17 passed, 0 failed), and submitted v2 as `01a2b043-5132-764b-aa83-8f21a693af9f` at commit `4ec851e4c81bfad1ac7090fca36037171ed15433`. Status: `scored, outcome not decided yet`, all intake checks pass.
 
+## v3 readability and completability
+- Harsh-judge audit of v2's four screenshots: globe/socket pairing was only numeric (no colour or symbol link), objective rows used low-contrast "GLOBE 1 → SOCKET 1" wording, the socket-III unlock rule was never stated on screen, route and landmark labels were faint, the traveller and cart had no labels, and the bottom controls bar clipped "SPACE: BRAKE".
+- Added a shared colour + Roman-numeral code (`GLOBE_MARKS`: I AMBER, II TEAL, III CORAL) used consistently on globes, craters, sockets, minimap, legend and objective rows. Restated the objective and the socket-III unlock rule in the HUD, added dark high-contrast pill labels to the traveller ("YOU"), handcart, landmarks, craters, sockets and globes, thickened/darkened the route with direction chevrons, enlarged the contour atlas legend, and set the opening view so globe I, socket I, the traveller and the handcart all sit near the centre of the first screen.
+- Added `verify-completability.mjs`: steers gravity to seat all three globes with real physics (2.6 s, 6.3 s, 0.3 s), checks socket locking order and the three-globe win state. Passed.
+- Re-ran `smoke-test.mjs` on a plain normal load: 0 console errors, 0 exceptions, traveller moved ~565 px, tilt changed ~36°, globe rolled ~259 px and seated. Captured all four fresh 1280x720 JPEGs (147–158 KiB); cover comes from the plain normal load with no query parameters. Checked all HUD text widths and OCR of the final screenshots to confirm no clipping.
+
 ## Next
-- Round 3 of 4 scores v2 after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
+- Commit, push, bundle transcripts, run kit check, and submit v3 if checks pass before round 3 cutoff `2026-12-26T06:00:00Z`.
+- Round 3 of 4 scores the latest entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.

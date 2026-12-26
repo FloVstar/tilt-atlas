@@ -3,7 +3,7 @@
 import {
   BOARD_MARGIN, boardCorners
 } from './gravityTilt.js';
-import { ROUTE, LANDMARKS, CRATERS, SOCKETS, REGIONS, WORLD, heightAt, hash, regionAt } from './worldMap.js';
+import { ROUTE, LANDMARKS, CRATERS, SOCKETS, REGIONS, WORLD, GLOBE_MARKS, heightAt, hash, regionAt } from './worldMap.js';
 import { GLOBE_RADIUS, seatedCount, socketOpen } from './globePhysics.js';
 import { riverFlowArrows } from './riverAndCargo.js';
 
@@ -191,25 +191,43 @@ export function drawRiver(ctx, gravity, time) {
 
 export function drawRoute(ctx) {
   ctx.save();
-  ctx.strokeStyle = 'rgba(96,68,36,0.30)';
-  ctx.lineWidth = 34;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  // Dark casing plus bright road centre: readable on salt, orchard and quarry alike.
+  ctx.strokeStyle = 'rgba(46,34,18,0.72)';
+  ctx.lineWidth = 42;
   trace(ctx, ROUTE);
   ctx.stroke();
-  ctx.strokeStyle = '#f3e0b0';
-  ctx.lineWidth = 6;
-  ctx.setLineDash([22, 18]);
-  ctx.lineDashOffset = -12;
+  ctx.strokeStyle = '#fff3cf';
+  ctx.lineWidth = 24;
+  trace(ctx, ROUTE);
+  ctx.stroke();
+  ctx.strokeStyle = '#b46324';
+  ctx.lineWidth = 8;
+  ctx.setLineDash([26, 20]);
+  ctx.lineDashOffset = -10;
   trace(ctx, ROUTE);
   ctx.stroke();
   ctx.setLineDash([]);
+  for (let i = 0; i + 1 < ROUTE.length; i++) {
+    const a = ROUTE[i], b = ROUTE[i + 1];
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+    const ang = Math.atan2(b.y - a.y, b.x - a.x);
+    ctx.save();
+    ctx.translate(mx, my);
+    ctx.rotate(ang);
+    ctx.fillStyle = '#b46324';
+    ctx.beginPath();
+    ctx.moveTo(14, 0); ctx.lineTo(-8, -11); ctx.lineTo(-3, 0); ctx.lineTo(-8, 11);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
   for (const p of ROUTE) {
     ctx.fillStyle = '#fff4d2';
-    ctx.strokeStyle = '#6d4f2a';
-    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#5b3d1c';
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(p.x, p.y, 9, 0, Math.PI * 2);
+    ctx.arc(p.x, p.y, 10, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
   }
@@ -247,10 +265,7 @@ export function drawLandmarks(ctx) {
       ctx.fillRect(-44, -24, 88, 48); ctx.strokeRect(-44, -24, 88, 48);
       ctx.beginPath(); ctx.arc(0, 0, 15, 0, Math.PI * 2); ctx.stroke();
     }
-    ctx.font = 'bold 20px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#2c2418';
-    ctx.fillText(l.name, 0, 58);
+    pillLabel(ctx, l.name, 0, 58, '#fff2cc', '#2c2418', 22);
     ctx.restore();
   }
   ctx.restore();
@@ -259,50 +274,53 @@ export function drawLandmarks(ctx) {
 export function drawCratersAndSockets(ctx, globes, time) {
   ctx.save();
   for (const c of CRATERS) {
-    ctx.strokeStyle = 'rgba(60,48,32,0.55)';
-    ctx.lineWidth = 5;
-    for (const r of [c.radius, c.radius * 0.74]) {
-      ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(50,40,28,0.14)';
+    const mark = GLOBE_MARKS[c.id];
+    ctx.strokeStyle = 'rgba(52,40,24,0.62)';
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = mark.color;
+    ctx.lineWidth = 7;
+    ctx.setLineDash([18, 12]);
+    ctx.beginPath(); ctx.arc(c.x, c.y, c.radius * 0.82, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(50,40,28,0.12)';
     ctx.beginPath(); ctx.arc(c.x, c.y, c.radius, 0, Math.PI * 2); ctx.fill();
-    ctx.font = 'bold 18px "Segoe UI", sans-serif';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(55,44,30,0.75)';
-    ctx.fillText(`CRATER ${c.id + 1}`, c.x, c.y + c.radius + 28);
+    pillLabel(ctx, `CRATER ${mark.numeral} · ${mark.name}`, c.x, c.y + c.radius + 30, '#fff2cc', mark.dark, 19);
   }
   for (const s of SOCKETS) {
     const open = socketOpen(s, globes);
     const seated = globes[s.id]?.seated;
+    const mark = GLOBE_MARKS[s.id];
     ctx.save();
     ctx.translate(s.x, s.y);
-    ctx.fillStyle = seated ? 'rgba(236,190,90,0.40)' : open ? 'rgba(242,216,142,0.20)' : 'rgba(70,74,78,0.28)';
-    ctx.beginPath(); ctx.arc(0, 0, s.radius + 8, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = seated ? '#f5c85a' : open ? '#e6b85a' : '#5d6569';
-    ctx.lineWidth = 8;
-    ctx.setLineDash(open || seated ? [] : [12, 10]);
+    ctx.fillStyle = seated ? mark.color : open ? 'rgba(255,248,225,0.55)' : 'rgba(58,62,66,0.62)';
+    ctx.beginPath(); ctx.arc(0, 0, s.radius + 10, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#2d2418';
+    ctx.lineWidth = 13;
+    ctx.beginPath(); ctx.arc(0, 0, s.radius, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = seated || open ? mark.color : '#8c969c';
+    ctx.lineWidth = 9;
+    ctx.setLineDash(open || seated ? [] : [14, 10]);
     ctx.beginPath(); ctx.arc(0, 0, s.radius, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(0, 0, s.radius - 20, 0, Math.PI * 2); ctx.stroke();
     if (open || seated) {
-      ctx.strokeStyle = `rgba(245,200,90,${0.45 + 0.25 * Math.sin(time * 3 + s.id)})`;
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.arc(0, 0, s.radius + 18, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = seated ? mark.color : `rgba(255,255,255,${0.55 + 0.3 * Math.sin(time * 3 + s.id)})`;
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.arc(0, 0, s.radius + 20, 0, Math.PI * 2); ctx.stroke();
     } else {
-      ctx.strokeStyle = '#3d4145';
-      ctx.lineWidth = 7;
+      ctx.strokeStyle = '#2d3134';
+      ctx.lineWidth = 9;
       ctx.beginPath(); ctx.moveTo(-34, -34); ctx.lineTo(34, 34); ctx.moveTo(34, -34); ctx.lineTo(-34, 34); ctx.stroke();
     }
-    ctx.fillStyle = open || seated ? '#3b2d15' : '#d6dadd';
-    ctx.font = 'bold 28px "Segoe UI", sans-serif';
+    ctx.fillStyle = open || seated ? mark.dark : '#d6dadd';
+    ctx.font = 'bold 32px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(seated ? '✓' : String(s.id + 1), 0, 1);
-    ctx.font = 'bold 18px "Segoe UI", sans-serif';
+    ctx.fillText(seated ? '✓' : mark.numeral, 0, 1);
     ctx.textBaseline = 'alphabetic';
-    ctx.fillStyle = open || seated ? '#3b2d15' : '#454b4f';
-    ctx.fillText(seated ? `SOCKET ${s.id + 1} SEATED` : open ? `SOCKET ${s.id + 1}` : `SOCKET ${s.id + 1} LOCKED`, 0, s.radius + 34);
+    const label = seated ? `SOCKET ${mark.numeral} · SEATED`
+      : open ? `SOCKET ${mark.numeral} · ${mark.name}` : `SOCKET ${mark.numeral} · LOCKED`;
+    pillLabel(ctx, label, 0, s.radius + 36, '#fff2cc', open || seated ? mark.dark : '#2b2f33', 19);
     ctx.restore();
   }
   ctx.restore();
@@ -332,17 +350,18 @@ export function drawCargo(ctx, cargo) {
 export function drawGlobes(ctx, globes) {
   ctx.save();
   for (const g of globes) {
+    const mark = GLOBE_MARKS[g.id];
     ctx.save();
     const speed = Math.hypot(g.vx, g.vy);
     if (speed > 40 && !g.seated) {
       const nx = -g.vx / speed, ny = -g.vy / speed;
-      ctx.strokeStyle = 'rgba(255,248,225,0.45)';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = mark.color;
+      ctx.lineWidth = 6;
       ctx.lineCap = 'round';
       for (const off of [-20, 0, 20]) {
         ctx.beginPath();
         ctx.moveTo(g.x + nx * (g.radius + 6) + ny * off, g.y + ny * (g.radius + 6) - nx * off);
-        ctx.lineTo(g.x + nx * (g.radius + 30 + speed * 0.05) + ny * off, g.y + ny * (g.radius + 30 + speed * 0.05) - nx * off);
+        ctx.lineTo(g.x + nx * (g.radius + 32 + speed * 0.05) + ny * off, g.y + ny * (g.radius + 32 + speed * 0.05) - nx * off);
         ctx.stroke();
       }
     }
@@ -350,7 +369,7 @@ export function drawGlobes(ctx, globes) {
     ctx.fillStyle = 'rgba(30,24,16,0.35)';
     ctx.beginPath(); ctx.ellipse(8, 12, g.radius + 4, g.radius - 4, 0, 0, Math.PI * 2); ctx.fill();
     const grad = ctx.createRadialGradient(-14, -16, 6, 0, 0, g.radius);
-    grad.addColorStop(0, '#f0e7d1');
+    grad.addColorStop(0, '#f5edd8');
     grad.addColorStop(0.55, g.tone);
     grad.addColorStop(1, '#5c5549');
     ctx.fillStyle = grad;
@@ -358,21 +377,30 @@ export function drawGlobes(ctx, globes) {
     ctx.save();
     ctx.beginPath(); ctx.arc(0, 0, g.radius, 0, Math.PI * 2); ctx.clip();
     ctx.rotate(g.spin);
-    ctx.strokeStyle = g.seated ? 'rgba(245,200,90,0.85)' : 'rgba(62,56,46,0.65)';
-    ctx.lineWidth = 7;
-    ctx.beginPath(); ctx.arc(0, 0, g.radius * 0.62, -0.9, 0.9); ctx.stroke();
-    ctx.beginPath(); ctx.arc(0, 0, g.radius * 0.62, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+    ctx.strokeStyle = mark.color;
+    ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(0, 0, g.radius * 0.7, -1.1, 1.1); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, g.radius * 0.7, Math.PI - 1.1, Math.PI + 1.1); ctx.stroke();
+    ctx.strokeStyle = 'rgba(46,40,30,0.55)';
     ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0, 0, g.radius * 0.3, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
-    ctx.strokeStyle = g.seated ? '#f5c85a' : '#3d372d';
-    ctx.lineWidth = 5;
+    ctx.strokeStyle = '#2d261b';
+    ctx.lineWidth = 8;
     ctx.beginPath(); ctx.arc(0, 0, g.radius, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#2d261b';
-    ctx.font = 'bold 22px "Segoe UI", sans-serif';
+    ctx.strokeStyle = mark.color;
+    ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.arc(0, 0, g.radius - 4, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#fff8e4';
+    ctx.strokeStyle = mark.dark;
+    ctx.lineWidth = 5;
+    ctx.font = 'bold 30px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`GLOBE ${g.id + 1}`, 0, -g.radius - 22);
+    ctx.strokeText(mark.numeral, 0, 2);
+    ctx.fillText(mark.numeral, 0, 2);
+    ctx.textBaseline = 'alphabetic';
+    pillLabel(ctx, `GLOBE ${mark.numeral} · ${mark.name}`, 0, -g.radius - 26, '#fff2cc', mark.dark, 19);
     ctx.restore();
   }
   ctx.restore();
@@ -404,6 +432,7 @@ export function drawTraveller(ctx, traveller, time) {
   ctx.fillStyle = '#3b2d1f';
   ctx.beginPath(); ctx.arc(-18, -23, 12, 0, Math.PI * 2); ctx.arc(-18, 23, 12, 0, Math.PI * 2); ctx.fill();
   ctx.restore();
+  pillLabel(ctx, 'HANDCART', c.x, c.y - 48, '#fff2cc', '#4b321c', 17);
 
   ctx.save();
   ctx.translate(traveller.x, traveller.y);
@@ -426,10 +455,29 @@ export function drawTraveller(ctx, traveller, time) {
   ctx.beginPath(); ctx.arc(2, -18, 9, Math.PI, 0); ctx.fill();
   ctx.fillStyle = '#e8b85c';
   ctx.beginPath(); ctx.moveTo(-10, -7); ctx.lineTo(-20 + Math.sin(time * 4) * 3, 6); ctx.lineTo(-6, 4); ctx.closePath(); ctx.fill();
+  pillLabel(ctx, 'YOU', 0, -46, '#fff2cc', '#8a2c12', 18);
   ctx.restore();
 }
 
 export function endBoard(ctx) {
+  ctx.restore();
+}
+
+export function pillLabel(ctx, text, x, y, fg, border, size = 18) {
+  ctx.save();
+  ctx.font = `bold ${size}px "Segoe UI", sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const w = ctx.measureText(text).width + 20;
+  const h = size + 12;
+  ctx.fillStyle = 'rgba(24,20,15,0.90)';
+  roundRect(ctx, x - w / 2, y - h / 2, w, h, 7);
+  ctx.fill();
+  ctx.strokeStyle = border;
+  ctx.lineWidth = 3;
+  ctx.stroke();
+  ctx.fillStyle = fg;
+  ctx.fillText(text, x, y + 1);
   ctx.restore();
 }
 

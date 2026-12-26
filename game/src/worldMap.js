@@ -94,8 +94,15 @@ export const SOCKETS = [
   { id: 2, region: 'QUARRY', x: 3130, y: 1580, radius: 66, needs: 2 }
 ];
 
-export const CART_START = { x: 860, y: 1120 };
-export const PLAYER_START = { x: 810, y: 1135 };
+// Shared colour and symbol code: each globe, its crater and its socket carry the same mark.
+export const GLOBE_MARKS = [
+  { numeral: 'I', name: 'AMBER', color: '#f5ad3b', dark: '#5e3405' },
+  { numeral: 'II', name: 'TEAL', color: '#3fc7cb', dark: '#0c4a4d' },
+  { numeral: 'III', name: 'CORAL', color: '#f36d5b', dark: '#5d1d14' }
+];
+
+export const CART_START = { x: 1120, y: 1060 };
+export const PLAYER_START = { x: 1050, y: 1020 };
 
 export function cargoSeeds() {
   const seeds = [];

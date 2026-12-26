@@ -1,112 +1,125 @@
-// hudAndTask.js — the task board, gravity dial, controls bar and completion banner.
+// hudAndTask.js — the objective board, colour-keyed task rows, gravity dial, controls bar and win banner.
 
-import { SOCKETS, REGIONS } from './worldMap.js';
+import { SOCKETS, REGIONS, GLOBE_MARKS } from './worldMap.js';
 import { seatedCount, socketOpen } from './globePhysics.js';
 
 export function drawHud(ctx, width, height, state) {
   const seated = seatedCount(state.globes);
   const g = state.gravity.vector();
 
-  // Title and task panel on the left.
+  // Title and objective panel on the left.
   ctx.save();
-  panel(ctx, 18, 16, 302, 246);
-  ctx.fillStyle = '#f5dfab';
-  ctx.font = 'bold 27px "Segoe UI", sans-serif';
+  panel(ctx, 18, 16, 356, 278);
+  ctx.fillStyle = '#fff0c4';
+  ctx.font = 'bold 30px "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
   ctx.fillText('TILT ATLAS', 36, 52);
-  ctx.fillStyle = '#c7b78f';
-  ctx.font = '13px "Segoe UI", sans-serif';
-  ctx.fillText('TIP THE BOARD · ROLL THE STONE GLOBES', 36, 72);
-  ctx.strokeStyle = 'rgba(240,215,160,0.35)';
+  ctx.fillStyle = '#d7c69c';
+  ctx.font = 'bold 13px "Segoe UI", sans-serif';
+  ctx.fillText('TIP GRAVITY · MATCH EACH GLOBE TO ITS SOCKET', 36, 73);
+  ctx.strokeStyle = 'rgba(240,215,160,0.40)';
   ctx.lineWidth = 1.5;
-  ctx.beginPath(); ctx.moveTo(36, 84); ctx.lineTo(302, 84); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(36, 86); ctx.lineTo(356, 86); ctx.stroke();
 
-  ctx.fillStyle = '#fff2cc';
-  ctx.font = 'bold 16px "Segoe UI", sans-serif';
-  ctx.fillText(`TASK: SEAT ALL 3 GLOBES  (${seated}/3)`, 36, 110);
+  ctx.fillStyle = '#f5c85a';
+  ctx.font = 'bold 18px "Segoe UI", sans-serif';
+  ctx.fillText(`OBJECTIVE: SEAT ALL 3 GLOBES  (${seated}/3)`, 36, 112);
 
   for (let i = 0; i < 3; i++) {
     const globe = state.globes[i];
-    const y = 136 + i * 39;
+    const mark = GLOBE_MARKS[i];
     const open = socketOpen(SOCKETS[i], state.globes);
-    ctx.fillStyle = globe.seated ? 'rgba(245,200,90,0.22)' : 'rgba(255,255,255,0.06)';
-    round(ctx, 34, y - 20, 270, 32, 6);
+    const y = 138 + i * 42;
+    ctx.fillStyle = globe.seated ? 'rgba(245,200,90,0.22)' : 'rgba(255,255,255,0.07)';
+    round(ctx, 34, y - 21, 322, 36, 7);
     ctx.fill();
-    ctx.fillStyle = globe.seated ? '#f5c85a' : open ? '#e8d8ae' : '#8d969b';
-    ctx.font = 'bold 14px "Segoe UI", sans-serif';
-    const label = globe.seated ? `SEATED in Socket ${i + 1}` : open ? `ROLL GLOBE ${i + 1} → SOCKET ${i + 1}` : `GLOBE ${i + 1} · Socket ${i + 1} SEALED`;
-    ctx.fillText(label, 44, y + 1);
-    ctx.fillStyle = globe.seated ? '#f5c85a' : '#c2b394';
-    ctx.font = '12px "Segoe UI", sans-serif';
-    ctx.textAlign = 'right';
-    ctx.fillText(REGIONS[i].name.split(' ')[0], 294, y + 1);
+    ctx.strokeStyle = globe.seated || open ? mark.color : 'rgba(150,160,165,0.5)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = globe.seated || open ? mark.color : '#7d878c';
+    ctx.beginPath(); ctx.arc(53, y - 3, 11, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = globe.seated || open ? mark.dark : '#22282c';
+    ctx.font = 'bold 13px "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(mark.numeral, 53, y - 2);
     ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = globe.seated ? '#ffe08a' : open ? '#fff4d2' : '#98a2a7';
+    ctx.font = 'bold 15px "Segoe UI", sans-serif';
+    const label = globe.seated ? `${mark.name} globe seated in ${mark.numeral}`
+      : open ? `ROLL ${mark.name} ${mark.numeral} → SOCKET ${mark.numeral}`
+      : `SOCKET ${mark.numeral} SEALED (needs ${seated}/2)`;
+    ctx.fillText(label, 72, y + 2);
   }
+  ctx.fillStyle = seated < 2 ? '#f5ad3b' : '#a9e0b0';
+  ctx.font = 'bold 14px "Segoe UI", sans-serif';
+  ctx.fillText(seated < 2 ? 'RULE: SOCKET III UNLOCKS AFTER I & II' : 'ALL SOCKETS OPEN — ROLL GLOBE III HOME', 36, 278);
   ctx.restore();
 
   // Gravity dial in the top right.
   ctx.save();
   const cx = width - 84, cy = 86, r = 56;
-  ctx.fillStyle = 'rgba(19,25,30,0.90)';
-  ctx.strokeStyle = '#c7a869';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(16,22,27,0.94)';
+  ctx.strokeStyle = '#d9b670';
+  ctx.lineWidth = 2.5;
   ctx.beginPath(); ctx.arc(cx, cy, r + 8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-  ctx.strokeStyle = 'rgba(240,215,160,0.30)';
+  ctx.strokeStyle = 'rgba(240,215,160,0.32)';
   ctx.lineWidth = 2;
   ctx.beginPath(); ctx.arc(cx, cy, r - 6, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = '#e8b85a';
-  ctx.lineWidth = 6;
+  ctx.strokeStyle = '#f5ad3b';
+  ctx.lineWidth = 7;
   ctx.lineCap = 'round';
   ctx.beginPath();
   ctx.moveTo(cx - g.x * 32, cy - g.y * 32);
   ctx.lineTo(cx + g.x * 36, cy + g.y * 36);
   ctx.stroke();
-  ctx.fillStyle = '#f5c85a';
+  ctx.fillStyle = '#f5ad3b';
   ctx.beginPath();
-  ctx.moveTo(cx + g.x * 44, cy + g.y * 44);
+  ctx.moveTo(cx + g.x * 45, cy + g.y * 45);
   ctx.lineTo(cx + g.x * 30 - g.y * 12, cy + g.y * 30 + g.x * 12);
   ctx.lineTo(cx + g.x * 30 + g.y * 12, cy + g.y * 30 - g.x * 12);
   ctx.closePath(); ctx.fill();
-  ctx.fillStyle = '#f5dfab';
-  ctx.font = 'bold 14px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#fff0c4';
+  ctx.font = 'bold 15px "Segoe UI", sans-serif';
   ctx.textAlign = 'center';
   ctx.fillText('GRAVITY', cx, cy - r - 15);
-  ctx.fillText(`${Math.round(state.gravity.tiltDegrees())}° TILT`, cx, cy + r + 26);
+  ctx.fillText(`${Math.round(state.gravity.tiltDegrees())}° TILT`, cx, cy + r + 27);
   ctx.restore();
 
   // Controls bar along the bottom left.
   ctx.save();
-  panel(ctx, 18, height - 54, 560, 36);
-  ctx.fillStyle = '#f0d9a4';
+  panel(ctx, 18, height - 54, 700, 36);
+  ctx.fillStyle = '#fff0c4';
   ctx.font = 'bold 15px "Segoe UI", sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('Q / E or WHEEL: TILT BOARD    WASD: MOVE    F: RIDE HANDCART    SPACE: BRAKE', 34, height - 30);
+  ctx.fillText('Q / E or WHEEL: TILT GRAVITY    WASD: WALK    F: RIDE HANDCART    SPACE: BRAKE', 34, height - 30);
   ctx.restore();
 
   // Region label under the gravity dial.
   ctx.save();
   const reg = state.traveller.x < 1150 ? REGIONS[0] : state.traveller.x < 2300 ? REGIONS[1] : REGIONS[2];
-  ctx.fillStyle = '#f0d9a4';
-  ctx.font = 'bold 16px "Segoe UI", sans-serif';
+  ctx.fillStyle = '#fff0c4';
+  ctx.font = 'bold 18px "Segoe UI", sans-serif';
   ctx.textAlign = 'right';
-  ctx.fillText(reg.name, width - 22, height - 240);
+  ctx.fillText(reg.name, width - 22, height - 274);
   ctx.restore();
 
   if (seated === 3) {
     ctx.save();
-    panel(ctx, width / 2 - 250, 22, 500, 62);
-    ctx.fillStyle = '#f5c85a';
-    ctx.font = 'bold 26px "Segoe UI", sans-serif';
+    panel(ctx, width / 2 - 280, 22, 560, 66);
+    ctx.fillStyle = '#ffe08a';
+    ctx.font = 'bold 27px "Segoe UI", sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('THREE GLOBES SEATED · ATLAS BALANCED', width / 2, 62);
+    ctx.fillText('ALL THREE GLOBES SEATED · ATLAS BALANCED', width / 2, 64);
     ctx.restore();
   }
 }
 
 function panel(ctx, x, y, w, h) {
-  ctx.fillStyle = 'rgba(19,25,30,0.90)';
-  ctx.strokeStyle = '#c7a869';
-  ctx.lineWidth = 2;
+  ctx.fillStyle = 'rgba(16,22,27,0.94)';
+  ctx.strokeStyle = '#d9b670';
+  ctx.lineWidth = 2.5;
   round(ctx, x, y, w, h, 10);
   ctx.fill();
   ctx.stroke();

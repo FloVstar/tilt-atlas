@@ -5,7 +5,7 @@ import { WORLD } from './worldMap.js';
 export const DOWN = Math.PI / 2;
 
 export class GravityTilt {
-  constructor(angle = DOWN + 0.72) {
+  constructor(angle = DOWN - 0.72) {
     this.angle = angle;
     this.target = angle;
     this.angularVelocity = 0;

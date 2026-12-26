@@ -22,11 +22,11 @@ const contours = buildContours();
 const audio = new GameAudio();
 
 const state = {
-  gravity: new GravityTilt(DOWN + 0.72),
+  gravity: new GravityTilt(DOWN - 0.72),
   globes: createGlobes(),
   cargo: createCargo(),
   traveller: new Traveller(),
-  camera: { x: 1000, y: 1100, zoom: 0.62, rotation: DOWN - (DOWN + 0.72) },
+  camera: { x: 880, y: 1020, zoom: 0.62, rotation: DOWN - (DOWN - 0.72) },
   time: 0,
   shotMode: null
 };
