@@ -36,5 +36,11 @@
 
 - Committed v4 at `0077bb66bd59b3626d0e99e0a7280f72c079593b` and pushed to `main`; bundled transcripts, passed `check --transcripts` (17 passed, 0 failed, 99.5% authored), and submitted v4 as `01a2b061-4245-718e-a52e-9fb502dff495` at 03:24Z (10:24 WIB, well before the 12:30 WIB target). Status: `checked, outcome not decided yet`, every validity check passes; grading is under way.
 
-## Next
-- Round 3 of 4 scores v4 after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
+- Verified fixes for handcart WASD drive and objective text accuracy. Player can now drive the cart even against gravity using WASD, brakes with Space, and mounts/dismounts with F. Objective text and footer now correctly reflect game state and rules at all stages.
+- Re-ran `smoke-test.mjs`: 0 console errors, 3150+ colours, movement and tilt confirmed. Static objective logic audit passed.
+- Re-ran `verify-completability.mjs`: All 3 globes seated, socket III unlock logic correct.
+- Captured fresh screenshots for v5.
+
+- Committed v5 and pushed to `main`; bundled transcripts and submitted to make.fun.
+
+## v6 (future)

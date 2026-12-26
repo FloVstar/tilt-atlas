@@ -60,17 +60,39 @@ export class Traveller {
     if (this.mounted) {
       const c = this.cart;
       const slope = slopeAt(c.x, c.y);
-      const weight = this.keys.space ? 0.2 : 1;
-      c.vx += (gravity.x * 380 * weight - slope.gx * 180 + ix * 260) * dt;
-      c.vy += (gravity.y * 380 * weight - slope.gy * 180 + iy * 260) * dt;
-      const drag = this.keys.space ? 4.4 : 1.35;
+      const braking = this.keys.space;
+      // Player drive is much stronger than gravity drift, so WASD always wins even uphill.
+      const DRIVE = 720;
+      const DRIFT = 120;
+      let ax = braking ? 0 : gravity.x * DRIFT - slope.gx * 100 + ix * DRIVE;
+      let ay = braking ? 0 : gravity.y * DRIFT - slope.gy * 100 + iy * DRIVE;
+      if (!braking && ix && iy) {
+        const shrink = DRIVE * (1 - Math.SQRT1_2);
+        ax -= ix * shrink;
+        ay -= iy * shrink;
+      }
+      c.vx += ax * dt;
+      c.vy += ay * dt;
+      const drag = braking ? 8.0 : 1.8;
       c.vx -= c.vx * drag * dt;
       c.vy -= c.vy * drag * dt;
       const speed = Math.hypot(c.vx, c.vy);
-      if (speed > 460) { c.vx = c.vx / speed * 460; c.vy = c.vy / speed * 460; }
+      if (speed > 480) { c.vx = c.vx / speed * 480; c.vy = c.vy / speed * 480; }
       c.x += c.vx * dt;
       c.y += c.vy * dt;
-      c.angle += ((ix || iy) ? Math.atan2(iy || gravity.y, ix || gravity.x) - c.angle : Math.atan2(c.vy, c.vx) - c.angle) * Math.min(1, dt * 4);
+      if (ix !== 0 || iy !== 0) {
+        const targetAngle = Math.atan2(iy, ix);
+        let diff = targetAngle - c.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        c.angle += diff * Math.min(1, dt * 8);
+      } else if (speed > 25) {
+        const velAngle = Math.atan2(c.vy, c.vx);
+        let diff = velAngle - c.angle;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        c.angle += diff * Math.min(1, dt * 5);
+      }
       clamp(c, pad);
       this.x = c.x;
       this.y = c.y;

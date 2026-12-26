@@ -33,10 +33,11 @@ const debugPort = 9333;
 const profile = mkdtempSync(join(tmpdir(), 'tilt-atlas-smoke-'));
 
 // Static audit: every class method called on state objects must actually exist on the prototype.
-const [{ GravityTilt }, { Traveller }, { GameAudio }] = await Promise.all([
+const [{ GravityTilt }, { Traveller }, { GameAudio }, { objectiveLines }] = await Promise.all([
   import('./game/src/gravityTilt.js'),
   import('./game/src/characterAndCart.js'),
-  import('./game/src/audio.js')
+  import('./game/src/audio.js'),
+  import('./game/src/hudAndTask.js')
 ]);
 const requiredMethods = {
   GravityTilt: ['step', 'handleKey', 'handleWheel', 'reset', 'vector', 'boardRotation', 'tiltDegrees'],
@@ -51,7 +52,20 @@ for (const [name, methods] of Object.entries(requiredMethods)) {
 }
 const traveller = new Traveller();
 if (typeof traveller.step !== 'function') throw new Error('method audit: Traveller instance shadows step()');
-console.log('METHOD AUDIT ok: GravityTilt, Traveller, GameAudio');
+
+// Verify objectiveLines logic across game states.
+const mockGlobes = [
+  { seated: false }, { seated: false }, { seated: false }
+];
+if (objectiveLines({ globes: mockGlobes }).footer !== 'RULE: SOCKET III UNLOCKS AFTER I & II') throw new Error('objectiveLines failure at 0 seated');
+mockGlobes[0].seated = true; mockGlobes[1].seated = true;
+if (objectiveLines({ globes: mockGlobes }).footer !== 'ALL SOCKETS OPEN — ROLL CORAL III HOME') throw new Error('objectiveLines failure at 2 seated');
+mockGlobes[2].seated = true;
+if (objectiveLines({ globes: mockGlobes }).footer !== 'COMPLETE · ALL THREE GLOBES SEATED') throw new Error('objectiveLines failure at 3 seated');
+mockGlobes[0].seated = false; mockGlobes[1].seated = false;
+if (objectiveLines({ globes: mockGlobes }).footer !== 'CORAL III SEATED — ROLL AMBER I TO SOCKET I') throw new Error('objectiveLines failure when III seated before I/II');
+
+console.log('METHOD AUDIT & OBJECTIVE LOGIC ok');
 
 const server = spawn(process.execPath, [join(here, 'serve.ts'), '--port', String(port)], { stdio: 'ignore' });
 const browser = spawn(chrome, [

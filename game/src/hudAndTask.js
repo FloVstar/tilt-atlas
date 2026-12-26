@@ -3,8 +3,39 @@
 import { SOCKETS, REGIONS, GLOBE_MARKS } from './worldMap.js';
 import { seatedCount, socketOpen } from './globePhysics.js';
 
-export function drawHud(ctx, width, height, state) {
+// Single source of truth for the objective text, also asserted by smoke-test.mjs.
+export function objectiveLines(state) {
   const seated = seatedCount(state.globes);
+  const rows = state.globes.map((globe, i) => {
+    const mark = GLOBE_MARKS[i];
+    const open = socketOpen(SOCKETS[i], state.globes);
+    return globe.seated ? `${mark.name} globe seated in SOCKET ${mark.numeral}`
+      : open ? `ROLL ${mark.name} ${mark.numeral} → SOCKET ${mark.numeral}`
+      : `SOCKET ${mark.numeral} SEALED (needs ${seated}/2)`;
+  });
+  // The footer describes the actual remaining work, never a globe that is already seated.
+  let footer;
+  if (seated === 3) {
+    footer = 'COMPLETE · ALL THREE GLOBES SEATED';
+  } else if (state.globes[2].seated) {
+    const next = state.globes.findIndex(globe => !globe.seated);
+    const mark = GLOBE_MARKS[next];
+    footer = `CORAL III SEATED — ROLL ${mark.name} ${mark.numeral} TO SOCKET ${mark.numeral}`;
+  } else if (socketOpen(SOCKETS[2], state.globes)) {
+    footer = 'ALL SOCKETS OPEN — ROLL CORAL III HOME';
+  } else {
+    footer = 'RULE: SOCKET III UNLOCKS AFTER I & II';
+  }
+  return {
+    objective: `OBJECTIVE: SEAT ALL 3 GLOBES  (${seated}/3)`,
+    rows,
+    footer,
+    seated
+  };
+}
+
+export function drawHud(ctx, width, height, state) {
+  const { objective, rows, footer, seated } = objectiveLines(state);
   const g = state.gravity.vector();
 
   // Title and objective panel on the left.
@@ -23,7 +54,7 @@ export function drawHud(ctx, width, height, state) {
 
   ctx.fillStyle = '#f5c85a';
   ctx.font = 'bold 18px "Segoe UI", sans-serif';
-  ctx.fillText(`OBJECTIVE: SEAT ALL 3 GLOBES  (${seated}/3)`, 36, 112);
+  ctx.fillText(objective, 36, 112);
 
   for (let i = 0; i < 3; i++) {
     const globe = state.globes[i];
@@ -33,7 +64,7 @@ export function drawHud(ctx, width, height, state) {
     ctx.fillStyle = globe.seated ? 'rgba(245,200,90,0.22)' : 'rgba(255,255,255,0.07)';
     round(ctx, 34, y - 21, 322, 36, 7);
     ctx.fill();
-    ctx.strokeStyle = globe.seated || open ? mark.color : 'rgba(150,160,165,0.5)';
+    ctx.strokeStyle = globe.seated || open ? mark.color : 'rgba(150,160,155,0.5)';
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = globe.seated || open ? mark.color : '#7d878c';
@@ -47,14 +78,11 @@ export function drawHud(ctx, width, height, state) {
     ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = globe.seated ? '#ffe08a' : open ? '#fff4d2' : '#98a2a7';
     ctx.font = 'bold 15px "Segoe UI", sans-serif';
-    const label = globe.seated ? `${mark.name} globe seated in ${mark.numeral}`
-      : open ? `ROLL ${mark.name} ${mark.numeral} → SOCKET ${mark.numeral}`
-      : `SOCKET ${mark.numeral} SEALED (needs ${seated}/2)`;
-    ctx.fillText(label, 72, y + 2);
+    ctx.fillText(rows[i], 72, y + 2);
   }
-  ctx.fillStyle = seated < 2 ? '#f5ad3b' : '#a9e0b0';
+  ctx.fillStyle = seated === 3 ? '#a9e0b0' : seated < 2 ? '#f5ad3b' : '#ffe08a';
   ctx.font = 'bold 14px "Segoe UI", sans-serif';
-  ctx.fillText(seated < 2 ? 'RULE: SOCKET III UNLOCKS AFTER I & II' : 'ALL SOCKETS OPEN — ROLL GLOBE III HOME', 36, 278);
+  ctx.fillText(footer, 36, 278);
   ctx.restore();
 
   // Gravity dial in the top right.
