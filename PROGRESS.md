@@ -34,6 +34,7 @@
   - Cover composition: plain normal load shows globe I mid-roll with a dust trail (speed ~229), traveller and handcart nearby and clearly visible, socket I ring in frame, HUD arrow at -41° tilt. HUD and minimap untouched.
 - `smoke-test.mjs` passed on plain normal load: 0 console errors, traveller moved 531 px, tilt changed 32°, globe rolled 256 px and seated, 3163 distinct sampled colours (v3: 861). `verify-completability.mjs` passed: all 3 globes seated (2.6 s / 6.3 s / 0.3 s), socket III unlock order and win state correct. Four fresh 1280x720 JPEGs captured (156–189 KiB), cover from plain normal load.
 
+- Committed v4 at `0077bb66bd59b3626d0e99e0a7280f72c079593b` and pushed to `main`; bundled transcripts, passed `check --transcripts` (17 passed, 0 failed, 99.5% authored), and submitted v4 as `01a2b061-4245-718e-a52e-9fb502dff495` at 03:24Z (10:24 WIB, well before the 12:30 WIB target). Status: `checked, outcome not decided yet`, every validity check passes; grading is under way.
+
 ## Next
-- Commit, push, bundle transcripts, run kit check, and submit v4 before 12:30 WIB if checks pass.
-- Round 3 of 4 scores the latest entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
+- Round 3 of 4 scores v4 after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
