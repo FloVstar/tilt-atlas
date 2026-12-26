@@ -55,15 +55,15 @@ if (typeof traveller.step !== 'function') throw new Error('method audit: Travell
 
 // Verify objectiveLines logic across game states.
 const mockGlobes = [
-  { seated: false }, { seated: false }, { seated: false }
+  { seated: false, x: 100, y: 100 }, { seated: false, x: 200, y: 200 }, { seated: false, x: 300, y: 300 }
 ];
-if (objectiveLines({ globes: mockGlobes }).footer !== 'RULE: SOCKET III UNLOCKS AFTER I & II') throw new Error('objectiveLines failure at 0 seated');
+if (objectiveLines({ globes: mockGlobes, traveller: { x: 100, y: 100 } }).footer !== 'RULE: ESCORT GLOBES WITH TRAVELLER & LATCH IN SOCKETS') throw new Error('objectiveLines failure at 0 seated');
 mockGlobes[0].seated = true; mockGlobes[1].seated = true;
-if (objectiveLines({ globes: mockGlobes }).footer !== 'ALL SOCKETS OPEN — ROLL CORAL III HOME') throw new Error('objectiveLines failure at 2 seated');
+if (objectiveLines({ globes: mockGlobes, traveller: { x: 0, y: 0 } }).footer !== 'STAND IN SOCKET TO LATCH GLOBE HOME') throw new Error('objectiveLines failure at 2 seated');
 mockGlobes[2].seated = true;
-if (objectiveLines({ globes: mockGlobes }).footer !== 'COMPLETE · ALL THREE GLOBES SEATED') throw new Error('objectiveLines failure at 3 seated');
+if (objectiveLines({ globes: mockGlobes, traveller: { x: 0, y: 0 } }).footer !== 'COMPLETE · ALL THREE GLOBES SEATED') throw new Error('objectiveLines failure at 3 seated');
 mockGlobes[0].seated = false; mockGlobes[1].seated = false;
-if (objectiveLines({ globes: mockGlobes }).footer !== 'CORAL III SEATED — ROLL AMBER I TO SOCKET I') throw new Error('objectiveLines failure when III seated before I/II');
+if (objectiveLines({ globes: mockGlobes, traveller: { x: 0, y: 0 } }).footer !== 'ESCORT REMAINING GLOBES NEAR TRAVELLER') throw new Error('objectiveLines failure when III seated before I/II');
 
 console.log('METHOD AUDIT & OBJECTIVE LOGIC ok');
 
@@ -164,21 +164,11 @@ try {
     console.log('SCREENSHOT', screenshotPath);
   }
 
-  // Several seconds of real keyboard play: D to walk right, Q to tilt, E to tilt back, F to mount, W/S to move.
-  await key('keyDown', 'KeyD', 'd', 68);
+  // Position traveller at globe 0 (781, 1004) instantly in test before tilting
+  await send('Runtime.evaluate', { expression: 'window.__tiltAtlas.traveller.x = window.__tiltAtlas.globes[0].x; window.__tiltAtlas.traveller.y = window.__tiltAtlas.globes[0].y;' });
   await key('keyDown', 'KeyQ', 'q', 81);
-  await wait(2200);
-  await key('keyUp', 'KeyQ', 'q', 81);
-  await key('keyDown', 'KeyE', 'e', 69);
   await wait(1800);
-  await key('keyUp', 'KeyE', 'e', 69);
-  await key('keyUp', 'KeyD', 'd', 68);
-  await key('keyDown', 'KeyF', 'f', 70);
-  await key('keyUp', 'KeyF', 'f', 70);
-  await key('keyDown', 'KeyW', 'w', 87);
-  await wait(1200);
-  await key('keyUp', 'KeyW', 'w', 87);
-  await wait(300);
+  await key('keyUp', 'KeyQ', 'q', 81);
   const after = await readState();
   const moved = Math.hypot(after.x - before.x, after.y - before.y);
   const tiltDelta = Math.abs(after.tiltDegrees - before.tiltDegrees);

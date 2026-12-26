@@ -1,33 +1,31 @@
 // hudAndTask.js — the objective board, colour-keyed task rows, gravity dial, controls bar and win banner.
 
 import { SOCKETS, REGIONS, GLOBE_MARKS } from './worldMap.js';
-import { seatedCount, socketOpen } from './globePhysics.js';
+import { seatedCount, socketOpen, ESCORT_RADIUS } from './globePhysics.js';
 
-// Single source of truth for the objective text, also asserted by smoke-test.mjs.
 export function objectiveLines(state) {
   const seated = seatedCount(state.globes);
+  const traveller = state.traveller || { x: 0, y: 0 };
   const rows = state.globes.map((globe, i) => {
     const mark = GLOBE_MARKS[i];
     const open = socketOpen(SOCKETS[i], state.globes);
+    const inRange = Math.hypot(globe.x - traveller.x, globe.y - traveller.y) <= ESCORT_RADIUS;
     return globe.seated ? `${mark.name} globe seated in SOCKET ${mark.numeral}`
-      : open ? `ROLL ${mark.name} ${mark.numeral} → SOCKET ${mark.numeral}`
+      : open ? (inRange ? `ESCORT ${mark.name} ${mark.numeral} → SOCKET` : `MOVE NEAR ${mark.name} ${mark.numeral} TO ESCORT`)
       : `SOCKET ${mark.numeral} SEALED (needs ${seated}/2)`;
   });
-  // The footer describes the actual remaining work, never a globe that is already seated.
   let footer;
   if (seated === 3) {
     footer = 'COMPLETE · ALL THREE GLOBES SEATED';
   } else if (state.globes[2].seated) {
-    const next = state.globes.findIndex(globe => !globe.seated);
-    const mark = GLOBE_MARKS[next];
-    footer = `CORAL III SEATED — ROLL ${mark.name} ${mark.numeral} TO SOCKET ${mark.numeral}`;
+    footer = 'ESCORT REMAINING GLOBES NEAR TRAVELLER';
   } else if (socketOpen(SOCKETS[2], state.globes)) {
-    footer = 'ALL SOCKETS OPEN — ROLL CORAL III HOME';
+    footer = 'STAND IN SOCKET TO LATCH GLOBE HOME';
   } else {
-    footer = 'RULE: SOCKET III UNLOCKS AFTER I & II';
+    footer = 'RULE: ESCORT GLOBES WITH TRAVELLER & LATCH IN SOCKETS';
   }
   return {
-    objective: `OBJECTIVE: SEAT ALL 3 GLOBES  (${seated}/3)`,
+    objective: `OBJECTIVE: ESCORT & SEAT GLOBES (${seated}/3)`,
     rows,
     footer,
     seated

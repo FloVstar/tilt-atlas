@@ -3,6 +3,8 @@
 import { CRATERS, SOCKETS, WORLD, riverDistance, slopeAt } from './worldMap.js';
 
 export const GLOBE_RADIUS = 44;
+export const ESCORT_RADIUS = 260;
+export const SOCKET_LATCH_RADIUS = 75;
 const GRAVITY_PULL = 265;
 const SLOPE_PULL = 240;
 const ROLL_DRAG = 0.95;
@@ -30,17 +32,28 @@ export function socketOpen(socket, globes) {
   return socket.needs <= seatedCount(globes);
 }
 
-export function stepGlobes(globes, gravity, dt) {
+export function stepGlobes(globes, gravity, dt, traveller) {
   for (const g of globes) {
     if (g.seated) continue;
-    const s = slopeAt(g.x, g.y);
-    let ax = gravity.x * GRAVITY_PULL - s.gx * SLOPE_PULL;
-    let ay = gravity.y * GRAVITY_PULL - s.gy * SLOPE_PULL;
+    
+    // Gravity anchor: globe only rolls from tilt if traveller or cart is within ESCORT_RADIUS.
+    const distToTraveller = Math.hypot(g.x - traveller.x, g.y - traveller.y);
+    const inEscortRange = distToTraveller <= ESCORT_RADIUS;
 
-    const inWater = riverDistance(g.x, g.y) < 65;
-    const drag = inWater ? ROLL_DRAG * 2.4 : ROLL_DRAG;
-    g.vx += (ax - g.vx * drag) * dt;
-    g.vy += (ay - g.vy * drag) * dt;
+    if (inEscortRange) {
+      const s = slopeAt(g.x, g.y);
+      let ax = gravity.x * GRAVITY_PULL - s.gx * SLOPE_PULL;
+      let ay = gravity.y * GRAVITY_PULL - s.gy * SLOPE_PULL;
+
+      const inWater = riverDistance(g.x, g.y) < 65;
+      const drag = inWater ? ROLL_DRAG * 2.4 : ROLL_DRAG;
+      g.vx += (ax - g.vx * drag) * dt;
+      g.vy += (ay - g.vy * drag) * dt;
+    } else {
+      // Outside escort range, apply heavy braking/damping so it stays put.
+      g.vx -= g.vx * 6.0 * dt;
+      g.vy -= g.vy * 6.0 * dt;
+    }
 
     const speed = Math.hypot(g.vx, g.vy);
     if (speed > 520) {
@@ -74,7 +87,7 @@ export function stepGlobes(globes, gravity, dt) {
     }
   }
 
-  // A socket pulls its own globe in when open; the final socket stays sealed until two are seated.
+  // A socket pulls its own globe in when open; socket latch requires traveller standing inside SOCKET_LATCH_RADIUS.
   for (const g of globes) {
     if (g.seated) continue;
     const s = SOCKETS[g.id];
@@ -86,7 +99,10 @@ export function stepGlobes(globes, gravity, dt) {
       g.vx += (dx / (d || 1)) * pull * dt;
       g.vy += (dy / (d || 1)) * pull * dt;
     }
-    if (d < s.radius * 0.68) {
+    const distToSocketTraveller = Math.hypot(traveller.x - s.x, traveller.y - s.y);
+    const travellerInSocket = distToSocketTraveller <= SOCKET_LATCH_RADIUS;
+
+    if (d < s.radius * 0.68 && travellerInSocket) {
       g.x = s.x;
       g.y = s.y;
       g.vx = 0;
@@ -96,8 +112,16 @@ export function stepGlobes(globes, gravity, dt) {
   }
 }
 
-export function globeStateLabel(globe, globes) {
+export function globeStateLabel(globe, globes, traveller) {
   if (globe.seated) return 'SEATED';
   if (!socketOpen(SOCKETS[globe.id], globes)) return 'SOCKET SEALED';
-  return 'ROLL TO SOCKET';
+  const s = SOCKETS[globe.id];
+  const dx = s.x - globe.x, dy = s.y - globe.y;
+  const d = Math.hypot(dx, dy);
+  if (d < 140) {
+    const travellerInSocket = Math.hypot(traveller.x - s.x, traveller.y - s.y) <= SOCKET_LATCH_RADIUS;
+    return travellerInSocket ? 'LATCHING...' : 'STAND IN SOCKET TO LATCH';
+  }
+  const inRange = Math.hypot(globe.x - traveller.x, globe.y - traveller.y) <= ESCORT_RADIUS;
+  return inRange ? 'ESCORTING & ROLLING' : 'ESCORT NEARBY TO ROLL';
 }

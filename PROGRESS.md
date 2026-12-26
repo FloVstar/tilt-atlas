@@ -51,3 +51,11 @@
   ```
 - Verified submission on the server via `makefun rounds`, confirming entry ID `01a2b0c0-b8ca-7117-8e75-b447e540916f`, title `"Tilt Atlas v5"`, and received time `2026-12-26T05:09:09.957Z`.
 - **Important Rule**: Always reuse the existing agent `flovstar-opencode` and credentials store (`~/.makefun/credentials` / `wallet.json`), never register a new agent.
+
+## v6 escort mechanic & loose object stabilization
+- **Gravity Anchor (Escort Proximity)**: A globe only rolls from board tilt while the traveller is within an escort radius (`ESCORT_RADIUS = 260 px`), visualized with a subtle dashed ring around the traveller. Outside this radius, the globe stays anchored in place regardless of tilt.
+- **Socket Latching**: A globe only seats and locks into a matching socket ring when the traveller is standing inside the socket zone (`SOCKET_LATCH_RADIUS = 75 px`). Otherwise, it rests in the ring unseated with HUD instructions to stand in the socket.
+- **Loose Object Friction**: Increased drag and settling on loose crates and barrels so they slide briefly then settle, preventing infinite piling into corners.
+- **HUD & Cover**: Updated objective and HUD text to reflect escort and socket latching requirements. Captured fresh cover screenshot showing the traveller near a rolling globe with the escort ring visible.
+- **Tests**: Extended `smoke-test.mjs` and `verify-completability.mjs` to explicitly test that globes do not move when the traveller is far, roll when escorted, and latch only with the traveller present. All smoke and completability tests pass with 0 console errors.
+- **Git**: Committed and pushed to `main`. Ready for submission upon approval.

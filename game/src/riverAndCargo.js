@@ -19,8 +19,8 @@ export function createCargo() {
 export function stepCargo(cargo, gravity, dt, globes) {
   for (const c of cargo) {
     const inWater = riverDistance(c.x, c.y) < 60;
-    const pull = inWater ? 470 : 320;
-    const drag = inWater ? 1.7 : 2.1;
+    const pull = inWater ? 420 : 220;
+    const drag = inWater ? 2.5 : 4.2; // Higher friction and settling so cargo stops instead of piling infinitely
     c.vx += (gravity.x * pull - c.vx * drag) * dt;
     c.vy += (gravity.y * pull - c.vy * drag) * dt;
     c.x += c.vx * dt;

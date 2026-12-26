@@ -67,7 +67,7 @@ function step(dt) {
   state.gravity.step(dt);
   const g = state.gravity.vector();
   state.traveller.step(dt, g);
-  stepGlobes(state.globes, g, dt);
+  stepGlobes(state.globes, g, dt, state.traveller);
   stepCargo(state.cargo, g, dt, state.globes);
 
   const t = state.traveller;

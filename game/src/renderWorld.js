@@ -5,7 +5,7 @@ import {
   BOARD_MARGIN, boardCorners, DOWN
 } from './gravityTilt.js';
 import { ROUTE, LANDMARKS, CRATERS, SOCKETS, REGIONS, WORLD, GLOBE_MARKS, heightAt, hash, riverCenter, riverDistance } from './worldMap.js';
-import { GLOBE_RADIUS, seatedCount, socketOpen } from './globePhysics.js';
+import { GLOBE_RADIUS, ESCORT_RADIUS, seatedCount, socketOpen } from './globePhysics.js';
 import { riverFlowArrows } from './riverAndCargo.js';
 
 // Marching-squares contour segments, computed once from the shared height field.
@@ -758,6 +758,17 @@ export function drawTraveller(ctx, traveller, time, gravity) {
   const ca = traveller.mounted ? c.angle : Math.atan2(c.vy, c.vx);
   const speed = Math.hypot(c.vx, c.vy);
   const CS = 2.3;
+
+  // Draw escort proximity ring around traveller
+  ctx.save();
+  ctx.strokeStyle = 'rgba(245,200,90,0.32)';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([12, 10]);
+  ctx.beginPath();
+  ctx.arc(traveller.x, traveller.y, ESCORT_RADIUS, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.restore();
 
   // Handcart: larger, with planked bed, spoked wheels and handles.
   ctx.save();
