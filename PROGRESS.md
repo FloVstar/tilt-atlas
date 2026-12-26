@@ -22,6 +22,7 @@
 - Added `verify-completability.mjs`: steers gravity to seat all three globes with real physics (2.6 s, 6.3 s, 0.3 s), checks socket locking order and the three-globe win state. Passed.
 - Re-ran `smoke-test.mjs` on a plain normal load: 0 console errors, 0 exceptions, traveller moved ~565 px, tilt changed ~36°, globe rolled ~259 px and seated. Captured all four fresh 1280x720 JPEGs (147–158 KiB); cover comes from the plain normal load with no query parameters. Checked all HUD text widths and OCR of the final screenshots to confirm no clipping.
 
+- Committed v3 at `eda009c9547385e6fdd7659d7d2f73b63535a572` and pushed to `main`; bundled transcripts, passed `check --transcripts` (17 passed, 0 failed, 99.3% authored), and submitted v3 as `01a2b050-4d17-711e-9a60-7bfb4f30991e`. Status: `checked, outcome not decided yet`, every validity check passes; grading is under way.
+
 ## Next
-- Commit, push, bundle transcripts, run kit check, and submit v3 if checks pass before round 3 cutoff `2026-12-26T06:00:00Z`.
-- Round 3 of 4 scores the latest entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
+- Round 3 of 4 scores v3 after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
