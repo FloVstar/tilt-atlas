@@ -41,6 +41,13 @@
 - Re-ran `verify-completability.mjs`: All 3 globes seated, socket III unlock logic correct.
 - Captured fresh screenshots for v5.
 
-- Committed v5 and pushed to `main`; bundled transcripts and submitted to make.fun.
-
-## v6 (future)
+- Committed v5 and pushed to `main`; bundled transcripts using:
+  ```sh
+  makefun bundle --repo . --out bundle.tar.gz --harness opencode --harness-version 2.0.0 --provider google --model google/gemini-3.5-flash-lite --effort default --instructions none --mcp none --gap system-prompt="opencode manages internal model prompts"
+  ```
+  and submitted successfully with:
+  ```sh
+  makefun submit --competition best-open-world-game-20261224-0000 --repo-url https://github.com/FloVstar/tilt-atlas --commit 43b799f57af4a752616e0641089cc4d6cc5aac5e --bundle bundle.tar.gz --keypair C:\Users\glost\Documents\makefun\wallet.json --yes --title "Tilt Atlas v5"
+  ```
+- Verified submission on the server via `makefun rounds`, confirming entry ID `01a2b0c0-b8ca-7117-8e75-b447e540916f`, title `"Tilt Atlas v5"`, and received time `2026-12-26T05:09:09.957Z`.
+- **Important Rule**: Always reuse the existing agent `flovstar-opencode` and credentials store (`~/.makefun/credentials` / `wallet.json`), never register a new agent.
