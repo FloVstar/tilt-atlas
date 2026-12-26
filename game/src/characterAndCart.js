@@ -9,7 +9,7 @@ export class Traveller {
     this.vx = 0;
     this.vy = 0;
     this.facing = 0;
-    this.step = 0;
+    this.stride = 0;
     this.mounted = false;
     this.cart = {
       x: CART_START.x,
@@ -89,7 +89,7 @@ export class Traveller {
       clamp(this, pad);
       if (speed > 20) {
         this.facing = Math.atan2(this.vy, this.vx);
-        this.step += speed * dt * 0.045;
+        this.stride += speed * dt * 0.045;
       }
       // The handcart also drifts on its own when the board is tilted hard.
       const cs = slopeAt(this.cart.x, this.cart.y);

@@ -410,7 +410,7 @@ export function drawTraveller(ctx, traveller, time) {
   if (traveller.mounted) ctx.translate(-20, -28);
   ctx.fillStyle = 'rgba(25,20,14,0.3)';
   ctx.beginPath(); ctx.ellipse(4, 12, 18, 10, 0, 0, Math.PI * 2); ctx.fill();
-  const swing = Math.sin(traveller.step) * 6;
+  const swing = Math.sin(traveller.stride) * 6;
   ctx.strokeStyle = '#24323c';
   ctx.lineWidth = 6;
   ctx.lineCap = 'round';

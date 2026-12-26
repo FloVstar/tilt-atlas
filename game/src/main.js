@@ -30,6 +30,7 @@ const state = {
   time: 0,
   shotMode: null
 };
+window.__tiltAtlas = state;
 
 function resize() {
   canvas.width = window.innerWidth;
@@ -66,7 +67,7 @@ function step(dt) {
   state.gravity.step(dt);
   const g = state.gravity.vector();
   state.traveller.step(dt, g);
-  stepGlobes(state.globes, state.gravity, dt);
+  stepGlobes(state.globes, g, dt);
   stepCargo(state.cargo, g, dt, state.globes);
 
   const t = state.traveller;

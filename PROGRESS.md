@@ -6,8 +6,14 @@
 - Captured four real browser screenshots (1280x720 JPEG, each under 128 KiB) in `screenshots/`.
 - Created public GitHub repo `FloVstar/tilt-atlas` with MIT LICENSE, README badges and About set; local `main.ts` run writes `dossier.json`; kit `check` passes file/gate rows.
 
-- Bundled transcripts (opencode session), passed `check --transcripts` (17 passed, 0 failed), and submitted the first version to `best-open-world-game-20261224-0000` as submission `01a2b039-0294-732f-9497-5d490185b152` at commit `c1cc8e68bdc5f32e3e8d7aba9c3b81d606217aba`. All intake checks passed, including `repo_readme`, `repo_about`, `security_audit` and transcript authorship (99.2%).
+- Bundled transcripts (opencode session), passed `check --transcripts` (17 passed, 0 failed), and submitted v1 to `best-open-world-game-20261224-0000` as submission `01a2b039-0294-732f-9497-5d490185b152` at commit `c1cc8e68bdc5f32e3e8d7aba9c3b81d606217aba`. All intake checks passed, including `repo_readme`, `repo_about`, `security_audit` and transcript authorship (99.2%).
+
+## v2 bug fix (normal load)
+- Root cause of black normal load: `Traveller`'s constructor set `this.step = 0` (walk-cycle phase), shadowing the `Traveller.step(dt, gravity)` method, so the first frame threw `state.traveller.step is not a function`. Screenshot mode never called `step()`, which hid it. Renamed the property to `this.stride`.
+- Second normal-load-only bug found during verification: `main.js` passed `state.gravity` (the tilt object) instead of the gravity vector `g` to `stepGlobes`, turning globe and cargo coordinates into `NaN`; fixed to `stepGlobes(state.globes, g, dt)`.
+- Added `data:` favicon to stop 404 console noise, and `smoke-test.mjs` (method audit + plain-load browser run with simulated movement and Q/E tilt, failing on any console error).
+- Verified via `node smoke-test.mjs --screenshot screenshots/01-cover.jpg`: 0 console errors, canvas renders, traveller moved ~497 px, tilt changed ~31°, globe rolled ~958 px. Cover screenshot now comes from a plain normal load with no query parameters.
 
 ## Next
-- Round 3 of 4 scores this entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
-- Polish only if the grade or rank warrants another entry before the deadline.
+- Commit, push, bundle transcripts, run kit check and submit v2 before round 3 judging.
+- Round 3 of 4 scores the latest entry after its cutoff `2026-12-26T06:00:00Z`; check with `makefun rounds best-open-world-game-20261224-0000`. Final round is `2026-12-27T00:00:00Z`.
